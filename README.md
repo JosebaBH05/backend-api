@@ -1,42 +1,41 @@
-# Backend API (Go + Gin + MySQL)
+# Backend API - CRUD de Usuarios (Go + Gin + MySQL)
 
-API REST desarrollada en **Go** con el framework **Gin** y **MySQL 8.4**, estructurada bajo una arquitectura por capas (**Controller – Repository – Model**), contenedorizada con **Docker** y **Docker Compose**, e incorporando limitación de peticiones por IP (*rate limiting*) para mitigar ráfagas y abusos de denegación de servicio (DoS).
-
----
-
-## Descripción y funcionalidades
-
-El servicio expone un CRUD completo sobre la entidad `User` conectado a una base de datos relacional MySQL:
-
-* `GET /users` — Obtiene el listado completo de usuarios.
-* `GET /users/:id` — Consulta un usuario por su ID (`200 OK`, `400 Bad Request` si el ID no es numérico o `404 Not Found` si no existe).
-* `POST /users` — Crea un usuario validando el cuerpo JSON (`201 Created` o `400 Bad Request`).
-* `PUT /users/:id` — Actualiza un usuario existente (`200 OK`, `400 Bad Request` o `404 Not Found`).
-* `DELETE /users/:id` — Elimina un usuario por su ID (`200 OK` o `404 Not Found`).
+Proyecto de API REST desarrollada en **Go** usando el framework **Gin** y **MySQL 8.4**. El código está organizado por capas (**Controller – Repository – Model**), contenedorizado con **Docker Compose** y cuenta con un middleware de *rate limiting* por IP para evitar saturaciones o abusos de peticiones.
 
 ---
 
-## Arquitectura del proyecto
+## ¿Qué hace esta API?
 
-El código está dividido en paquetes con responsabilidades separadas para facilitar su mantenimiento, escalabilidad y revisión:
+Permite gestionar usuarios mediante operaciones CRUD básicas conectadas a una base de datos MySQL:
+
+* `GET /users` — Devuelve la lista de todos los usuarios.
+* `GET /users/:id` — Busca un usuario por su ID (`200` si existe, `400` si el ID no es válido, `404` si no se encuentra).
+* `POST /users` — Crea un nuevo usuario a partir de un JSON (`201 Created`).
+* `PUT /users/:id` — Actualiza los datos de un usuario existente (`200 OK`).
+* `DELETE /users/:id` — Elimina un usuario por su ID (`200 OK`).
+
+---
+
+## Estructura del proyecto
+
+He separado el proyecto en carpetas según la responsabilidad de cada parte:
 
 ```text
 backend-api/
 ├── config/
-│   └── database.go        # Conexión a MySQL mediante variables de entorno y reintentos
+│   └── database.go        # Conexión a MySQL y reintentos al arrancar
 ├── controllers/
-│   └── user_controller.go # Gestión HTTP, validación de entradas y códigos de estado
-├── docs/                  # Documentación adicional del proyecto
+│   └── user_controller.go # Lógica de las peticiones HTTP y respuestas
 ├── middlewares/
-│   └── rate_limit.go      # Rate limiting por IP con golang.org/x/time/rate (429)
+│   └── rate_limit.go      # Middleware de rate limiting por IP (429 Too Many Requests)
 ├── models/
-│   └── user.go            # Modelo User y reglas de validación (binding)
+│   └── user.go            # Estructura del modelo User y validaciones
 ├── repositories/
-│   └── user_repository.go # Consultas SQL y acceso a datos en MySQL
+│   └── user_repository.go # Consultas SQL contra MySQL
 ├── routes/
-│   └── user_routes.go     # Definición de rutas y conexión con controladores
-├── Dockerfile             # Multi-stage build (compilación en Go + ejecución en Alpine)
-├── docker-compose.yml     # Orquestación de MySQL 8.4 y la API
+│   └── user_routes.go     # Definición de los endpoints
+├── Dockerfile             # Construcción de la imagen de la API
+├── docker-compose.yml     # Levantamiento conjunto de MySQL y la API
 ├── go.mod
 ├── go.sum
-└── main.go                # Arranque de dependencias, middleware, rutas y servidor HTTP
+└── main.go                # Punto de entrada de la aplicación
