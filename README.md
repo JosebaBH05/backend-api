@@ -16,6 +16,8 @@ Permite gestionar usuarios mediante operaciones CRUD básicas conectadas a una b
 
 ---
 
+
+
 ## Estructura del proyecto
 
 He separado el proyecto en carpetas según la responsabilidad de cada parte:
@@ -39,3 +41,54 @@ backend-api/
 ├── go.mod
 ├── go.sum
 └── main.go                # Punto de entrada de la aplicación
+```
+## Cómo ejecutar el proyecto
+
+Solo hace falta tener Docker instalado. Desde la carpeta raíz del proyecto, ejecuta:
+docker compose up --build
+
+Esto levanta dos contenedores:
+
+  - MySQL (mysql:8.4): con healthcheck para esperar a que la base de datos esté lista antes de arrancar la API y un volumen para conservar los datos.
+
+  - API en Go: disponible en http://localhost:8080.
+
+## Tabla necesaria en MySQL 
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    surname VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE
+);
+
+## Variables de entorno
+Se pueden configurar las credenciales y conexión mediante variables de entorno (en docker-compose.yml ya vienen configuradas por defecto):
+| Variable | Por defecto (local) | En Docker Compose | Descripción |
+| :--- | :--- | :--- | :--- |
+| `DB_HOST` | `localhost` | `mysql` | Dirección del servidor MySQL |
+| `DB_PORT` | `3307` | `3306` | Puerto de MySQL |
+| `DB_USER` | `root` | `root` | Usuario de la base de datos |
+| `DB_PASSWORD` | `root` | `root` | Contraseña |
+| `DB_NAME` | `backend_db` | `backend_db` | Nombre de la base de datos |
+| `GIN_MODE` | `debug` | `release` | Modo de ejecución de Gin |
+
+## Ejemplos para probar los endpoints
+
+Crear un usuario:
+POST http://localhost:8080/users \
+  "Content-Type: application/json" \
+  '{"name":"Ana","surname":"Garcia","email":"ana.garcia@example.com"}'
+  
+Listar usuarios o ver uno en concreto:
+http://localhost:8080/users
+http://localhost:8080/users/id
+
+
+Actualizar un usuario:
+PUT http://localhost:8080/users/1 \
+  "Content-Type: application/json" \
+  '{"name":"Ana","surname":"Garcia Ruiz","email":"ana.ruiz@example.com"}'
+
+
+Eliminar un usuario:
+DELETE http://localhost:8080/users/1
